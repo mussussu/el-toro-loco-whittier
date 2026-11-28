@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "generate:llms": "node scripts/generate-llms.mjs",
-    "check:llms": "node scripts/generate-llms.mjs --check"
+    "check:llms": "node scripts/generate-llms.mjs --check",
+    "indexnow:submit": "node scripts/indexnow.mjs --submit",
+    "indexnow:dry-run": "node scripts/indexnow.mjs --dry-run"
   },
   "dependencies": {
     "next": "latest",

@@ -84,3 +84,54 @@ After deployment, create or open the property for `https://eltorolocowhittier.co
 ## Content safeguards
 
 Hours, prices, social URLs, ratings, and review counts can change. Keep them centralized, verified, and current. Do not add unconfirmed history, awards, delivery options, reservation claims, or service details.
+
+## IndexNow
+
+IndexNow notifies participating search engines when canonical public pages are added or updated. Acceptance does not guarantee crawling or indexing.
+
+### Setup and verification
+
+- The verification file is `public/947b0a43b133420eb6b27813f4bfb775.txt`. Its UTF-8 contents must match the filename stem exactly, with no newline or BOM. This key is public by design.
+- Deploy the integration before submitting. The HTTPS apex must return HTTP 200 for the key file directly and include the `X-IndexNow-Deployment` header for the live commit. In Vercel, enable **Automatically expose System Environment Variables**. The production build sets the header only on the key file.
+- Verify headers and body without following redirects. Replace the SHA in the manual commands with the full value from `X-IndexNow-Deployment`.
+
+```bash
+curl -i https://eltorolocowhittier.com/947b0a43b133420eb6b27813f4bfb775.txt
+```
+
+### Manual usage
+
+Dry runs use the local key and Git checkout, print the exact payload when URLs are selected, and make no network requests. Use the previous and current **successful production** commits for change detection. Uncommitted changes are excluded.
+
+```bash
+npm run indexnow:dry-run -- --all
+npm run indexnow:dry-run -- --url /menu --url https://eltorolocowhittier.com/contact
+npm run indexnow:dry-run -- --changed --base <previous-sha> --head <current-sha>
+```
+
+After approval, check out the verified production SHA before submitting. Pass `--all` once for the initial submission, repeat `--url` to select specific public pages, or use `--changed --base <previous-sha>` to submit only affected pages. The optional `--head` for live changed mode must resolve to the checked-out production SHA.
+
+```bash
+npm run indexnow:submit -- --all --production-sha <current-sha>
+npm run indexnow:submit -- --url /menu --production-sha <current-sha>
+npm run indexnow:submit -- --changed --base <previous-sha> --production-sha <current-sha>
+```
+
+### Post-deployment automation
+
+After verifying the first production deployment, set the GitHub Actions repository variable `INDEXNOW_ENABLED` to `true` to opt in for future deployments. Keep Vercel's GitHub `deployment_status` events enabled. The workflow runs only on Vercel's successful **Production** event for a commit in `main` history. It checks the canonical key body and deployed SHA before comparing the deployed commit with Vercel's `VERCEL_GIT_PREVIOUS_SHA`, exposed on the key file as `X-IndexNow-Previous-Deployment`. It skips when the baseline is absent or the diff selects no public pages. Local development and Vercel build commands never submit.
+
+Change detection works on committed files. Changes in route directories select those pages; menu and gallery data select their page consumers. Shared components, business hours, layouts, and app build settings conservatively select all public pages. Changed or deleted public assets select pages that reference their literal paths. Docs, workflow files, verification files, generated LLM files, and other unreferenced public files do not trigger submissions. Update the selector if a future feature introduces computed asset paths or changes how menu and gallery data are consumed.
+
+GitHub and Vercel do not provide exactly-once delivery here. The job is serialized and skips workflow reruns. Fast consecutive deployments can supersede an event, and GitHub may replace a pending job in the concurrency group. A missing event, failed API submission, or differently routed deployment requires manual recovery. Use changed mode with the last successfully submitted production SHA as the base to cover missed updates. Use an explicit list or an initial submission if that base is unavailable.
+
+### Troubleshooting
+
+- **200** means accepted. **202** means received with key validation pending.
+- **400** means the payload format is invalid. Check the dry-run output.
+- **403** means the key may be invalid or inaccessible. Verify the live apex serves the exact file over HTTPS without a redirect.
+- **422** means a host or URL mismatch. Use the canonical HTTPS apex and a public route, without query strings or fragments.
+- **429**, temporary server errors, timeouts, and network failures get up to three attempts with a 10-second request timeout. The script respects `Retry-After` up to 30 seconds and exits with an error if the service asks for a longer delay.
+- A deployment SHA mismatch guards against a preview, an older deployment, or a production promotion that has not reached the apex. Verify the live key response and recover manually once the intended deployment is live.
+
+See the [IndexNow protocol documentation](https://www.indexnow.org/documentation).

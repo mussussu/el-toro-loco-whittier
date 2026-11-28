@@ -1,0 +1,41 @@
+name: IndexNow production updates
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    if: >-
+      vars.INDEXNOW_ENABLED == 'true' &&
+      github.run_attempt == 1 &&
+      github.event.deployment.creator.login == 'vercel[bot]' &&
+      github.event.deployment_status.creator.login == 'vercel[bot]' &&
+      github.event.deployment.environment == 'Production' &&
+      github.event.deployment_status.environment == 'Production' &&
+      github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: indexnow-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: package.json
+      - name: Submit changed production URLs
+        env:
+          PRODUCTION_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          if ! git merge-base --is-ancestor "$PRODUCTION_SHA" refs/remotes/origin/main; then
+            echo "The deployed commit is outside main; skipping IndexNow."
+            exit 0
+          fi
+          npm run indexnow:submit -- --deployment "$PRODUCTION_SHA"
