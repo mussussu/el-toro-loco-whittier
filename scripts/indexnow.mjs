@@ -107,10 +107,10 @@ async function main() {
   const productionSha = deployment ?? values["production-sha"];
   if ([all, url, changed, deployment].filter(Boolean).length !== 1 ||
       Boolean(live) === Boolean(values["dry-run"]) ||
-      (changed ? !base : Boolean(base || head)) ||
+      (changed ? !base : deployment ? Boolean(head || (base && !shaPattern.test(base))) : Boolean(base || head)) ||
       (deployment && (!live || values["production-sha"])) ||
       (live ? !shaPattern.test(productionSha ?? "") : Boolean(productionSha))) {
-    throw new Error("Choose --all, repeated --url, or --changed --base REF [--head REF], with --dry-run or --submit --production-sha SHA. For the production workflow use --deployment SHA --submit.");
+    throw new Error("Choose --all, repeated --url, or --changed --base REF [--head REF], with --dry-run or --submit --production-sha SHA. For the production workflow use --deployment SHA [--base SHA] --submit.");
   }
 
   const keyFile = new URL(`../public${indexNowKeyPath}`, import.meta.url);
@@ -131,8 +131,9 @@ async function main() {
   const manualPages = all ? [...publicPaths] : url ?? (changed ? changedPages(base, target) : []);
   let urlList = [...new Set(manualPages.map(canonicalUrl))];
   if (live && (deployment || urlList.length)) {
-    const previous = await verifyProduction(productionSha);
+    const deployedBaseline = await verifyProduction(productionSha);
     if (deployment) {
+      const previous = deployedBaseline || base;
       if (!shaPattern.test(previous ?? "")) {
         console.log("No previous successful production SHA is available. Use the documented initial submission if needed.");
         return;

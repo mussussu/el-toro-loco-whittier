@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 jobs:
   submit:
@@ -32,10 +33,26 @@ jobs:
           node-version-file: package.json
       - name: Submit changed production URLs
         env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYMENT_ID: ${{ github.event.deployment.id }}
+          SUCCEEDED_AT: ${{ github.event.deployment_status.created_at }}
           PRODUCTION_SHA: ${{ github.event.deployment.sha }}
         run: |
           if ! git merge-base --is-ancestor "$PRODUCTION_SHA" refs/remotes/origin/main; then
             echo "The deployed commit is outside main; skipping IndexNow."
             exit 0
           fi
-          npm run indexnow:submit -- --deployment "$PRODUCTION_SHA"
+          repo="repos/$GITHUB_REPOSITORY"
+          candidates=$(gh api "$repo/deployments?environment=Production&per_page=30" \
+            --jq ".[] | select(.creator.login == \"vercel[bot]\" and .id < $DEPLOYMENT_ID) | [.id, .sha] | @tsv")
+          base_args=()
+          while IFS=$'\t' read -r id sha; do
+            if [[ -z "$id" ]]; then continue; fi
+            success=$(gh api "$repo/deployments/$id/statuses?per_page=100" \
+              --jq ".[] | select(.state == \"success\" and .creator.login == \"vercel[bot]\" and .created_at <= \"$SUCCEEDED_AT\") | .id")
+            if [[ -n "$success" ]]; then
+              base_args=(--base "$sha")
+              break
+            fi
+          done <<< "$candidates"
+          npm run indexnow:submit -- --deployment "$PRODUCTION_SHA" "${base_args[@]}"
