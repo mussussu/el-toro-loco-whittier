@@ -73,9 +73,31 @@ No deployment or DNS configuration is included in this repository.
 
 Always use Vercel’s current domain instructions at deployment time; requested DNS records can change.
 
-## Google Analytics 4 (later)
+## Google Analytics 4
 
-No analytics or tracking is active. Once a real GA4 measurement ID exists, add it through a production environment variable and load the Google tag with `next/script` only after the owner approves tracking and any required privacy disclosures.
+The site uses `@next/third-parties/google` and renders the analytics preference controls in Vercel Production. Collection is paused by the `analyticsPrivacyApproved` flag in the root layout. Choices made during the pause are saved separately and cannot grant consent after activation. Once the privacy review and GA4 stream configuration are approved, update the flag and set `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-EVYRLN0B4T` in Vercel **Production** for the approved activation deployment. Keep Vercel system variables exposed so the build receives `VERCEL_ENV`.
+
+### GA4 web stream setup
+
+Before enabling the measurement ID, turn **Enhanced measurement off** for this web stream in GA4 under **Admin → Data streams → Web stream**. The app sends the initial and client-side page views itself. Turning off enhanced measurement also prevents automatic outbound clicks, site search and form measurement from collecting URL or form data. Keep Google signals, advertising personalization, ads integrations, and collection of user-provided data disabled. In **Redact data**, enable email redaction as a backup. The app sends allowlisted canonical page locations without query strings or fragments and only uses the preceding allowlisted page as the analytics referrer.
+
+### Consent and disclosure
+
+The footer explains optional analytics cookies and links to Google's data-use disclosure. Visitors start opted out and can allow, decline, or withdraw permission there. The site saves the preference in local browser storage and blocks analytics when Global Privacy Control or Do Not Track is enabled. The Google tag does not load until consent. The footer disclosure covers GA4. Before activation, review whether CalOPPA requires a conspicuous site-wide privacy policy and whether the business meets the CCPA thresholds. Confirm the data inventory, including Google Maps, GA identifiers, vendor agreements, retention, and whether any vendor use constitutes sale or sharing. If applicable, publish the required privacy policy and notice at collection, document rights request handling, and honor sale or sharing opt-outs across all relevant services, including the `Sec-GPC` request header. The current browser preference stops GA4 and does not control the Maps embed or handle privacy rights requests. See the [California privacy regulations](https://cppa.ca.gov/regulations/) and [CalOPPA guidance](https://oag.ca.gov/privacy/facts/online-privacy/privacy-policy).
+
+### Validate an approved deployment
+
+Use a fresh browser session and check that the Google tag and Analytics collection requests are absent before consent and after declining. Opt in and use GA4 DebugView or Google Tag Assistant to verify one `page_view` per public route visit, including client navigation and back/forward. Query and fragment changes alone do not generate page views. Check these events:
+
+| Event | Trigger |
+| --- | --- |
+| `click_to_call` | A click on either published phone link |
+| `get_directions` | A click on a restaurant directions link |
+| `catering_inquiry` | A click on an explicit party-order phone CTA, which also records `click_to_call` |
+| `menu_view` | A visit to the Menu page after consent |
+| `instagram_click` | A click on the official Instagram link |
+
+Events do not include phone numbers, outbound destinations, or form fields. These events measure intent and page visits. They do not verify completed calls, catering bookings, or visits to the restaurant.
 
 ## Google Search Console (later)
 

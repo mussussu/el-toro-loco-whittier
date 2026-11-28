@@ -199,3 +199,11 @@ p { margin-top:0; }
 }
 @media (max-width:390px) { .specialty-grid { grid-template-columns:1fr; } .wordmark strong { font-size:1.08rem; } }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition-duration:.01ms!important; } }
+
+.footer-bottom:has(.analytics-privacy) { flex-wrap: wrap; }
+.analytics-privacy { flex-basis: 100%; }
+.analytics-privacy summary { cursor: pointer; width: fit-content; }
+.analytics-privacy p { max-width: 44rem; margin: .5rem 0; }
+.analytics-privacy-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.analytics-privacy-actions button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: .35rem .7rem; }
+.analytics-privacy-actions button:disabled { opacity: .65; }
