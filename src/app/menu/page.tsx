@@ -2,8 +2,9 @@ import { ButtonLink } from "@/components/button-link";
 import { PhoneIcon } from "@/components/icons";
 import { PageHero } from "@/components/page-hero";
 import { business } from "@/data/business";
-import { menuCategories, menuItems } from "@/data/menu";
+import { formatPrice, menuCategories, menuExtrasNote, menuItems, menuPricingNote, menuSectionId, partyCategory, partyOfferings, partyOrderNote } from "@/data/menu";
 import { pageMetadata } from "@/lib/metadata";
+import { menuSchema, serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata = pageMetadata(
   "Menu",
@@ -11,15 +12,10 @@ export const metadata = pageMetadata(
   "/menu",
 );
 
-function formatPrice(price: number) {
-  return `$${price.toFixed(2)}`;
-}
-
 export default function MenuPage() {
-  const partyOfferings = menuItems.filter((item) => item.category === "Para Fiestas");
-
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(menuSchema) }} />
       <PageHero
         eyebrow="Menú"
         title="Traditional Mexican Favorites"
@@ -34,13 +30,13 @@ export default function MenuPage() {
         </div>
       </PageHero>
 
-      <section className="section">
+      <section className="section" id="menu">
         <div className="container">
           <div className="menu-notes" aria-label="Menu pricing notes">
-            <p><strong>Precios más tax</strong> / Prices plus tax.</p>
+            <p><strong>Precios más tax</strong> / {menuPricingNote}</p>
             <p>
               Cualquier orden pedida fuera de la orden se cobrará aparte (tortilla, arroz, frijoles, etc.).
-              <span>Additional items ordered separately are charged extra (tortillas, rice, beans, etc.).</span>
+              <span>{menuExtrasNote}</span>
             </p>
           </div>
 
@@ -51,12 +47,12 @@ export default function MenuPage() {
 
           <nav className="menu-jump" aria-label="Menu categories">
             {menuCategories.map((category) => (
-              <a key={category} href={`#${category.toLowerCase().replaceAll(" ", "-")}`}>{category}</a>
+              <a key={category} href={`#${menuSectionId(category)}`}>{category}</a>
             ))}
           </nav>
 
           {menuCategories.map((category) => (
-            <section className="category" id={category.toLowerCase().replaceAll(" ", "-")} key={category}>
+            <section className="category" id={menuSectionId(category)} key={category}>
               <div className="category-title"><h2>{category}</h2></div>
               <div className="menu-grid">
                 {menuItems.filter((item) => item.category === category).map((item) => (
@@ -85,11 +81,11 @@ export default function MenuPage() {
             </section>
           ))}
 
-          <aside className="menu-party-callout">
+          <aside className="menu-party-callout" id={menuSectionId(partyCategory)}>
             <div>
               <p className="eyebrow light">Pedidos especiales</p>
               <h2>Comida Para Tus Fiestas</h2>
-              <p>Party offerings are available by advance order. Call for availability and current pricing.</p>
+              <p>{partyOrderNote}</p>
               <ul>
                 {partyOfferings.map((item) => (
                   <li key={item.name}><strong>{item.name}</strong>{item.englishName && <span>{item.englishName}</span>}</li>

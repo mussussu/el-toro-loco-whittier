@@ -1,0 +1,17 @@
+# El Toro Loco Family Restaurant
+
+> El Toro Loco Family Restaurant is a Mexican restaurant in Whittier serving traditional Mexican favorites including carnitas, menudo, barbacoa, birria de chivo, carne asada, chicharrón, tamales, and handmade tortillas. The restaurant also offers food for parties and special gatherings.
+
+## Restaurant Information
+
+- [Full restaurant reference](https://eltorolocowhittier.com/llms-full.txt): Menu items and prices, party orders, business hours, and contact details in plain text.
+- [Home](https://eltorolocowhittier.com): Restaurant overview and featured dishes.
+- [Menu](https://eltorolocowhittier.com/menu): Menu categories, dishes, serving formats, and posted prices.
+- [Para Fiestas](https://eltorolocowhittier.com/catering): Advance party orders, trays, family packages, and taquizas.
+- [Contact](https://eltorolocowhittier.com/contact): Address, directions, business hours, and contact details.
+
+## Optional
+
+- [Gallery](https://eltorolocowhittier.com/gallery): Photos of the restaurant, food, and signage.
+- [About](https://eltorolocowhittier.com/about): Restaurant background and food specialties.
+- [Instagram](https://www.instagram.com/eltoroloco.whittier/)

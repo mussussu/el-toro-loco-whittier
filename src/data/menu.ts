@@ -1,3 +1,17 @@
+export const menuCurrency = "USD";
+export const menuPricingNote = "Prices plus tax.";
+export const menuExtrasNote = "Additional items ordered separately are charged extra (tortillas, rice, beans, etc.).";
+export const partyOrderNote = "Party offerings are available by advance order. Call for availability and current pricing.";
+export const partyPlanningNote = "Tray sizes, lead time, and availability can vary. Call the restaurant directly to plan your order.";
+
+export function formatPrice(price: number) {
+  return `$${price.toFixed(2)}`;
+}
+
+export function menuSectionId(category: string) {
+  return category.toLowerCase().replaceAll(" ", "-");
+}
+
 export type MenuFormat = {
   name: string;
   price: number | null;
@@ -13,6 +27,7 @@ export type MenuItem = {
   image?: string;
   featured: boolean;
   available: boolean;
+  partyDisplay?: { name?: string; note: string; order: number };
 };
 
 const meatFormats = {
@@ -69,7 +84,7 @@ const tamaleFormats: MenuFormat[] = [
 export const menuItems: MenuItem[] = [
   { name: "Birria de Chivo", englishName: "Goat Birria", category: "Carnes", formats: meatFormats.birria, price: null, featured: true, available: true },
   { name: "Barbacoa de Res", englishName: "Beef Barbacoa", category: "Carnes", formats: meatFormats.barbacoa, price: null, featured: true, available: true },
-  { name: "Carnitas", category: "Carnes", formats: meatFormats.carnitas, price: null, featured: true, available: true },
+  { name: "Carnitas", partyDisplay: { note: "Para sus fiestas", order: 1 }, category: "Carnes", formats: meatFormats.carnitas, price: null, featured: true, available: true },
   { name: "Carnitas Mixtas", englishName: "Mixed Carnitas", category: "Carnes", formats: meatFormats.carnitasMixtas, price: null, featured: false, available: true },
   { name: "Chicharrones", category: "Carnes", formats: meatFormats.chicharrones, price: null, image: "/images/chicharrones.jpg", featured: false, available: true },
   { name: "Cabeza", category: "Carnes", formats: meatFormats.cabeza, price: null, featured: false, available: true },
@@ -90,12 +105,21 @@ export const menuItems: MenuItem[] = [
   { name: "Arroz", englishName: "Rice", category: "Acompañamientos", formats: [], price: null, featured: false, available: true },
   { name: "Guacamole", category: "Acompañamientos", formats: [], price: null, featured: false, available: true },
   { name: "Salsa", category: "Acompañamientos", formats: [], price: null, featured: false, available: true },
-  { name: "Menudo para Fiestas", englishName: "Menudo for Parties", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
-  { name: "Charolas de Carnitas", englishName: "Carnitas Trays", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
-  { name: "Barbacoa para Fiestas", englishName: "Barbacoa for Parties", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
-  { name: "Charolas de Ceviche de Pescado", englishName: "Fish Ceviche Trays", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
-  { name: "Paquetes Familiares", englishName: "Family Packages", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
-  { name: "Taquizas", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
+  { name: "Menudo para Fiestas", partyDisplay: { name: "Menudo", note: "Para sus fiestas", order: 0 }, englishName: "Menudo for Parties", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
+  { name: "Charolas de Carnitas", partyDisplay: { note: "Party trays", order: 3 }, englishName: "Carnitas Trays", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
+  { name: "Barbacoa para Fiestas", partyDisplay: { name: "Barbacoa", note: "Para sus fiestas", order: 2 }, englishName: "Barbacoa for Parties", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
+  { name: "Charolas de Ceviche de Pescado", partyDisplay: { note: "Fish ceviche trays", order: 4 }, englishName: "Fish Ceviche Trays", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
+  { name: "Paquetes Familiares", partyDisplay: { note: "Call for current options", order: 5 }, englishName: "Family Packages", category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
+  { name: "Taquizas", partyDisplay: { note: "Call for current options", order: 6 }, category: "Para Fiestas", formats: [], price: null, featured: false, available: true },
 ];
 
 export const menuCategories = ["Carnes", "Tradicionales", "Tamales", "Platillos", "Acompañamientos"] as const;
+
+export const partyCategory = "Para Fiestas";
+export const partyOfferings = menuItems.filter((item) => item.category === partyCategory);
+
+export const cateringOptions = menuItems
+  .flatMap(({ name, englishName, partyDisplay }) => partyDisplay
+    ? [{ ...partyDisplay, name: partyDisplay.name ?? name, englishName }]
+    : [])
+  .sort((a, b) => a.order - b.order);
